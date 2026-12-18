@@ -335,14 +335,69 @@ st.markdown(
         font: 400 1.45rem 'Playfair Display', Georgia, serif;
         letter-spacing: 0;
     }
-    .stRadio [role="radiogroup"] { gap: 7px; }
-    .stRadio [role="radio"] {
-        border: 1px solid var(--line);
-        background: var(--paper-light);
-        border-radius: 0;
-        padding: 7px 12px;
+    /* Rendering-mode selector: high-contrast labels in every state */
+    [data-testid="stRadio"] {
+        margin-top: 7px;
     }
-    .stRadio [role="radio"] p { font-size: .76rem; color: var(--ink); }
+    [data-testid="stRadio"] > label,
+    [data-testid="stRadio"] > label p {
+        color: var(--forest) !important;
+        font: 500 .72rem 'DM Mono', monospace !important;
+        letter-spacing: .10em;
+        text-transform: uppercase;
+    }
+    [data-testid="stRadio"] [role="radiogroup"] {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+    }
+    [data-testid="stRadio"] [role="radio"],
+    [data-testid="stRadio"] label[data-baseweb="radio"] {
+        border: 1px solid #B9AD98 !important;
+        background: #FBF8F1 !important;
+        border-radius: 2px !important;
+        padding: 10px 16px !important;
+        min-height: 43px;
+        box-shadow: none !important;
+        transition: background .18s ease, border-color .18s ease, color .18s ease;
+    }
+    /* Streamlit/BaseWeb versions render the option text with different wrappers.
+       Target all descendants so no theme rule can leave the labels washed out. */
+    [data-testid="stRadio"] [role="radio"] *,
+    [data-testid="stRadio"] label[data-baseweb="radio"] *,
+    [data-testid="stRadio"] [role="radio"] p,
+    [data-testid="stRadio"] label[data-baseweb="radio"] p {
+        color: #29372F !important;
+        opacity: 1 !important;
+        font-size: .80rem !important;
+        font-weight: 600 !important;
+        letter-spacing: .015em !important;
+        text-transform: none !important;
+    }
+    [data-testid="stRadio"] [role="radio"][aria-checked="true"],
+    [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) {
+        background: #2B4035 !important;
+        border-color: #2B4035 !important;
+        box-shadow: inset 0 0 0 1px rgba(210,184,142,.45) !important;
+    }
+    [data-testid="stRadio"] [role="radio"][aria-checked="true"] *,
+    [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) * {
+        color: #FFFDF8 !important;
+    }
+    [data-testid="stRadio"] [role="radio"]:hover,
+    [data-testid="stRadio"] label[data-baseweb="radio"]:hover {
+        border-color: #865A50 !important;
+        background: #EEE5D7 !important;
+    }
+    [data-testid="stRadio"] [role="radio"][aria-checked="true"]:hover,
+    [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked):hover {
+        background: #354D40 !important;
+    }
+    [data-testid="stRadio"] [role="radio"]:focus-visible,
+    [data-testid="stRadio"] label[data-baseweb="radio"]:focus-within {
+        outline: 2px solid #B08B5C !important;
+        outline-offset: 2px;
+    }
 
     /* Results */
     .result-header {
