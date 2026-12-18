@@ -4,8 +4,6 @@
 
 **UltraLight VM-UNet re-implemented from a 2025 *Patterns* paper, trained on ISIC 2018, and deployed as a live web app that runs on a plain CPU.**
 
-<sub>By <a href="https://github.com/muhammed-alaa74">Muhammed El-Meligy</a></sub>
-
 [![Live demo](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://skin-lesion-segmentation-v1.streamlit.app/)
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)
