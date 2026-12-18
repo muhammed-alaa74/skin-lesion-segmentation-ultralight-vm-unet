@@ -137,11 +137,3 @@ The trained weights are already in `weights/best.pth`.
 Not affiliated with the authors of the paper.
 
 ---
-
-<div align="center">
-
-### Built by Muhammed El-Meligy
-
-[![GitHub](https://img.shields.io/badge/GitHub-muhammed--alaa74-181717?logo=github&logoColor=white)](https://github.com/muhammed-alaa74)
-
-</div>
