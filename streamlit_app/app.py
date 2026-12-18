@@ -335,66 +335,38 @@ st.markdown(
         font: 400 1.45rem 'Playfair Display', Georgia, serif;
         letter-spacing: 0;
     }
-    /* Rendering-mode selector: high-contrast labels in every state */
-    [data-testid="stRadio"] {
-        margin-top: 7px;
-    }
-    [data-testid="stRadio"] > label,
-    [data-testid="stRadio"] > label p {
-        color: var(--forest) !important;
-        font: 500 .72rem 'DM Mono', monospace !important;
-        letter-spacing: .10em;
-        text-transform: uppercase;
-    }
-    [data-testid="stRadio"] [role="radiogroup"] {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 9px;
-    }
-    [data-testid="stRadio"] [role="radio"],
-    [data-testid="stRadio"] label[data-baseweb="radio"] {
-        border: 1px solid #B9AD98 !important;
-        background: #FBF8F1 !important;
-        border-radius: 2px !important;
-        padding: 10px 16px !important;
-        min-height: 43px;
-        box-shadow: none !important;
-        transition: background .18s ease, border-color .18s ease, color .18s ease;
-    }
-    /* Streamlit/BaseWeb versions render the option text with different wrappers.
-       Target all descendants so no theme rule can leave the labels washed out. */
-    [data-testid="stRadio"] [role="radio"] *,
-    [data-testid="stRadio"] label[data-baseweb="radio"] *,
-    [data-testid="stRadio"] [role="radio"] p,
-    [data-testid="stRadio"] label[data-baseweb="radio"] p {
-        color: #29372F !important;
-        opacity: 1 !important;
-        font-size: .80rem !important;
-        font-weight: 600 !important;
-        letter-spacing: .015em !important;
-        text-transform: none !important;
-    }
-    [data-testid="stRadio"] [role="radio"][aria-checked="true"],
-    [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) {
+    /* Rendering-mode buttons: avoid BaseWeb radio label styling differences. */
+    [data-testid="stButton"] > button[kind="primary"] {
         background: #2B4035 !important;
-        border-color: #2B4035 !important;
-        box-shadow: inset 0 0 0 1px rgba(210,184,142,.45) !important;
-    }
-    [data-testid="stRadio"] [role="radio"][aria-checked="true"] *,
-    [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) * {
         color: #FFFDF8 !important;
+        border: 1px solid #2B4035 !important;
+        border-radius: 2px !important;
+        min-height: 48px;
+        font: 600 .82rem 'DM Sans', sans-serif !important;
+        letter-spacing: .015em;
+        box-shadow: inset 0 0 0 1px rgba(210,184,142,.35) !important;
     }
-    [data-testid="stRadio"] [role="radio"]:hover,
-    [data-testid="stRadio"] label[data-baseweb="radio"]:hover {
-        border-color: #865A50 !important;
+    [data-testid="stButton"] > button[kind="secondary"] {
+        background: #FBF8F1 !important;
+        color: #29372F !important;
+        border: 1px solid #B9AD98 !important;
+        border-radius: 2px !important;
+        min-height: 48px;
+        font: 600 .82rem 'DM Sans', sans-serif !important;
+        letter-spacing: .015em;
+        box-shadow: none !important;
+    }
+    [data-testid="stButton"] > button[kind="secondary"]:hover {
         background: #EEE5D7 !important;
+        color: #29372F !important;
+        border-color: #865A50 !important;
     }
-    [data-testid="stRadio"] [role="radio"][aria-checked="true"]:hover,
-    [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked):hover {
+    [data-testid="stButton"] > button[kind="primary"]:hover {
         background: #354D40 !important;
+        color: #FFFDF8 !important;
+        border-color: #354D40 !important;
     }
-    [data-testid="stRadio"] [role="radio"]:focus-visible,
-    [data-testid="stRadio"] label[data-baseweb="radio"]:focus-within {
+    [data-testid="stButton"] > button:focus-visible {
         outline: 2px solid #B08B5C !important;
         outline-offset: 2px;
     }
@@ -581,6 +553,11 @@ def png_bytes(array):
     buffer = BytesIO()
     Image.fromarray(array).save(buffer, format="PNG")
     return buffer.getvalue()
+
+
+def set_rendering_mode(mode: str) -> None:
+    """Remember the selected preview style across Streamlit reruns."""
+    st.session_state["rendering_mode"] = mode
 
 
 # -----------------------------------------------------------------------------
@@ -789,12 +766,25 @@ else:
         "Tinted overlay": overlay_view,
         "Binary mask": binary_view,
     }
-    selected_view = st.radio(
-        "Rendering mode",
-        list(view_names.keys()),
-        horizontal=True,
-        label_visibility="visible",
-    )
+    st.markdown('<div class="card-overline" style="margin-top:18px;">Rendering mode</div>', unsafe_allow_html=True)
+    view_options = list(view_names.keys())
+    if "rendering_mode" not in st.session_state:
+        st.session_state["rendering_mode"] = "Contour"
+    selected_view = st.session_state["rendering_mode"]
+    mode_columns = st.columns(3, gap="small")
+    for column, mode in zip(mode_columns, view_options):
+        with column:
+            is_selected = selected_view == mode
+            button_label = f"✓  {mode}" if is_selected else mode
+            st.button(
+                button_label,
+                key=f"render_mode_{mode.lower().replace(' ', '_')}",
+                type="primary" if is_selected else "secondary",
+                use_container_width=True,
+                on_click=set_rendering_mode,
+                args=(mode,),
+            )
+    selected_view = st.session_state["rendering_mode"]
 
     st.markdown(
         f"""
