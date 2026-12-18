@@ -371,6 +371,66 @@ st.markdown(
         outline-offset: 2px;
     }
 
+    /* Compact, numbered view selector: three small archival step buttons. */
+    .mode-step-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin: 20px 0 9px;
+    }
+    .mode-step-heading .mode-step-title {
+        color: var(--clay);
+        font: 400 .60rem 'DM Mono', monospace;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+    }
+    .mode-step-heading .mode-step-note {
+        color: var(--muted);
+        font: 400 .55rem 'DM Mono', monospace;
+        letter-spacing: .10em;
+        text-transform: uppercase;
+    }
+    div[class*="st-key-render_mode_"] [data-testid="stButton"] {
+        display: flex;
+        justify-content: center;
+    }
+    div[class*="st-key-render_mode_"] [data-testid="stButton"] > button {
+        width: 100% !important;
+        max-width: 224px !important;
+        min-height: 42px !important;
+        padding: .42rem .55rem !important;
+        border-radius: 3px !important;
+        font: 500 .72rem 'DM Sans', sans-serif !important;
+        letter-spacing: .015em !important;
+        line-height: 1.2 !important;
+        transition: background .18s ease, border-color .18s ease, transform .18s ease;
+    }
+    div[class*="st-key-render_mode_"] [data-testid="stButton"] > button[kind="primary"] {
+        background: #2B4035 !important;
+        color: #FFFDF8 !important;
+        border: 1px solid #2B4035 !important;
+        box-shadow: inset 0 0 0 1px rgba(210,184,142,.28) !important;
+    }
+    div[class*="st-key-render_mode_"] [data-testid="stButton"] > button[kind="secondary"] {
+        background: #F8F4EA !important;
+        color: #29372F !important;
+        border: 1px solid #CFC2AD !important;
+        box-shadow: 0 1px 2px rgba(41,55,47,.04) !important;
+    }
+    div[class*="st-key-render_mode_"] [data-testid="stButton"] > button[kind="secondary"]:hover {
+        background: #EEE5D7 !important;
+        color: #29372F !important;
+        border-color: #A98258 !important;
+        transform: translateY(-1px);
+    }
+    div[class*="st-key-render_mode_"] [data-testid="stButton"] > button[kind="primary"]:hover {
+        background: #354D40 !important;
+        color: #FFFDF8 !important;
+        border-color: #354D40 !important;
+        transform: translateY(-1px);
+    }
+
     /* Results */
     .result-header {
         display: flex;
@@ -766,8 +826,15 @@ else:
         "Tinted overlay": overlay_view,
         "Binary mask": binary_view,
     }
-    st.markdown('<div class="card-overline" style="margin-top:18px;">Rendering mode</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="mode-step-heading">'
+        '<span class="mode-step-title">Choose a rendering mode</span>'
+        '<span class="mode-step-note">Three views · Select one</span>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
     view_options = list(view_names.keys())
+    step_markers = {"Contour": "αʹ", "Tinted overlay": "βʹ", "Binary mask": "γʹ"}
     if "rendering_mode" not in st.session_state:
         st.session_state["rendering_mode"] = "Contour"
     selected_view = st.session_state["rendering_mode"]
@@ -775,7 +842,8 @@ else:
     for column, mode in zip(mode_columns, view_options):
         with column:
             is_selected = selected_view == mode
-            button_label = f"✓  {mode}" if is_selected else mode
+            marker = step_markers[mode]
+            button_label = f"✓  {marker}  ·  {mode}" if is_selected else f"{marker}  ·  {mode}"
             st.button(
                 button_label,
                 key=f"render_mode_{mode.lower().replace(' ', '_')}",
