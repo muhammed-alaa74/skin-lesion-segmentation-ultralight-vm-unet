@@ -33,17 +33,17 @@ st.markdown(
     @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
 
     :root {
-        --paper: #F1EBDD;
-        --paper-light: #FAF7F0;
-        --paper-deep: #E7DDCB;
-        --ink: #26372F;
-        --forest: #263B32;
-        --forest-soft: #3E5849;
-        --muted: #777366;
-        --line: #D7CBB8;
-        --brass: #AD8755;
-        --brass-light: #D5B887;
-        --clay: #8A5148;
+        --paper: #F0EADB;
+        --paper-light: #FAF7EF;
+        --paper-deep: #E5DCCB;
+        --ink: #29372F;
+        --forest: #2B4035;
+        --forest-soft: #526B59;
+        --muted: #797768;
+        --line: #D8CDBB;
+        --brass: #B08B5C;
+        --brass-light: #D2B88E;
+        --clay: #865A50;
         --white: #FFFDF8;
     }
 
@@ -91,13 +91,13 @@ st.markdown(
     }
     .side-brand-sub {
         color: #BDB9A9;
-        font: 500 .59rem 'DM Mono', monospace;
+        font: 400 .58rem 'DM Mono', monospace;
         letter-spacing: .17em;
         margin-top: 9px;
     }
     .side-label {
         color: var(--brass-light);
-        font: 500 .61rem 'DM Mono', monospace;
+        font: 400 .60rem 'DM Mono', monospace;
         letter-spacing: .16em;
         text-transform: uppercase;
         margin: 23px 0 10px;
@@ -141,7 +141,7 @@ st.markdown(
         padding-bottom: 13px;
         border-bottom: 1px solid var(--line);
         color: var(--muted);
-        font: 500 .63rem 'DM Mono', monospace;
+        font: 400 .62rem 'DM Mono', monospace;
         letter-spacing: .13em;
         text-transform: uppercase;
     }
@@ -165,14 +165,14 @@ st.markdown(
     }
     .eyebrow {
         color: var(--clay);
-        font: 500 .65rem 'DM Mono', monospace;
+        font: 400 .63rem 'DM Mono', monospace;
         letter-spacing: .19em;
         text-transform: uppercase;
         margin-bottom: 12px;
     }
     .hero h1 {
         color: var(--ink);
-        font: 500 clamp(2.8rem, 6vw, 5.35rem)/.98 'Playfair Display', Georgia, serif;
+        font: 400 clamp(2.65rem, 5.7vw, 5.05rem)/1.02 'Playfair Display', Georgia, serif;
         letter-spacing: -.055em;
         margin: 0;
     }
@@ -201,19 +201,19 @@ st.markdown(
         transform: rotate(-8deg);
     }
     .stamp-symbol { font: 2.2rem 'Playfair Display', serif; line-height: 1; color: var(--clay); }
-    .stamp-main { font: 500 .65rem 'DM Mono', monospace; letter-spacing: .14em; margin-top: 8px; }
+    .stamp-main { font: 400 .63rem 'DM Mono', monospace; letter-spacing: .14em; margin-top: 8px; }
     .stamp-small { font: .55rem 'DM Mono', monospace; letter-spacing: .1em; color: var(--muted); margin-top: 5px; }
 
     .section-kicker {
         color: var(--clay);
-        font: 500 .64rem 'DM Mono', monospace;
+        font: 400 .62rem 'DM Mono', monospace;
         letter-spacing: .17em;
         text-transform: uppercase;
         margin: 30px 0 13px;
     }
     .section-title {
         color: var(--ink);
-        font: 500 1.8rem 'Playfair Display', Georgia, serif;
+        font: 400 1.72rem 'Playfair Display', Georgia, serif;
         letter-spacing: -.025em;
         margin: 0 0 7px;
     }
@@ -231,14 +231,14 @@ st.markdown(
     }
     .card-overline {
         color: var(--clay);
-        font: 500 .61rem 'DM Mono', monospace;
+        font: 400 .60rem 'DM Mono', monospace;
         letter-spacing: .15em;
         text-transform: uppercase;
         margin-bottom: 10px;
     }
     .card-heading {
         color: var(--ink);
-        font: 500 1.35rem 'Playfair Display', serif;
+        font: 400 1.30rem 'Playfair Display', serif;
         margin-bottom: 7px;
     }
     .card-copy {
@@ -255,7 +255,7 @@ st.markdown(
     }
     .protocol-number {
         color: var(--brass);
-        font: 500 .72rem 'DM Mono', monospace;
+        font: 400 .70rem 'DM Mono', monospace;
     }
     .protocol-text {
         color: var(--ink);
@@ -285,7 +285,7 @@ st.markdown(
         border-radius: 0 !important;
         color: var(--forest) !important;
         background: transparent !important;
-        font: 500 .72rem 'DM Sans', sans-serif !important;
+        font: 400 .70rem 'DM Sans', sans-serif !important;
     }
     [data-testid="stFileUploaderDropzone"] small,
     [data-testid="stFileUploaderDropzone"] span {
@@ -293,9 +293,47 @@ st.markdown(
     }
     .stRadio > label, .stSlider > label {
         color: var(--forest) !important;
-        font: 500 .65rem 'DM Mono', monospace !important;
-        letter-spacing: .12em;
+        font: 400 .72rem 'DM Mono', monospace !important;
+        letter-spacing: .10em;
         text-transform: uppercase;
+    }
+    [data-testid="stSlider"] {
+        background: var(--paper-light);
+        border: 1px solid var(--brass);
+        padding: 19px 22px 13px;
+        min-height: 116px;
+    }
+    [data-testid="stSlider"] [data-baseweb="slider"] {
+        padding-top: 12px;
+        padding-bottom: 8px;
+    }
+    [data-testid="stSlider"] [role="slider"] {
+        width: 23px !important;
+        height: 23px !important;
+        background: var(--forest) !important;
+        border: 3px solid var(--paper-light) !important;
+        box-shadow: 0 0 0 1px var(--forest) !important;
+    }
+    [data-testid="stSlider"] [data-testid="stMarkdownContainer"] p {
+        font-size: .78rem;
+    }
+    .threshold-readout {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 10px;
+        padding-top: 9px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font: 400 .58rem 'DM Mono', monospace;
+        letter-spacing: .10em;
+        text-transform: uppercase;
+    }
+    .threshold-readout strong {
+        color: var(--clay);
+        font: 400 1.45rem 'Playfair Display', Georgia, serif;
+        letter-spacing: 0;
     }
     .stRadio [role="radiogroup"] { gap: 7px; }
     .stRadio [role="radio"] {
@@ -305,8 +343,6 @@ st.markdown(
         padding: 7px 12px;
     }
     .stRadio [role="radio"] p { font-size: .76rem; color: var(--ink); }
-    [data-testid="stSlider"] [data-baseweb="slider"] { padding-top: 4px; }
-    [data-testid="stSlider"] [role="slider"] { background: var(--forest); border-color: var(--forest); }
 
     /* Results */
     .result-header {
@@ -318,14 +354,14 @@ st.markdown(
         padding-bottom: 13px;
         margin: 35px 0 18px;
     }
-    .result-index { color: var(--clay); font: 500 .62rem 'DM Mono', monospace; letter-spacing: .15em; }
-    .result-title { color: var(--ink); font: 500 1.8rem 'Playfair Display', serif; margin-top: 5px; }
+    .result-index { color: var(--clay); font: 400 .60rem 'DM Mono', monospace; letter-spacing: .15em; }
+    .result-title { color: var(--ink); font: 400 1.72rem 'Playfair Display', serif; margin-top: 5px; }
     .result-meta { color: var(--muted); font: .62rem 'DM Mono', monospace; letter-spacing: .08em; text-align: right; }
     .image-label {
         display: flex;
         justify-content: space-between;
         color: var(--forest);
-        font: 500 .62rem 'DM Mono', monospace;
+        font: 400 .60rem 'DM Mono', monospace;
         letter-spacing: .13em;
         text-transform: uppercase;
         padding: 9px 0;
@@ -343,13 +379,13 @@ st.markdown(
     }
     [data-testid="stMetricLabel"] p {
         color: var(--muted) !important;
-        font: 500 .61rem 'DM Mono', monospace !important;
+        font: 400 .60rem 'DM Mono', monospace !important;
         letter-spacing: .1em;
         text-transform: uppercase;
     }
     [data-testid="stMetricValue"] {
         color: var(--forest) !important;
-        font: 500 1.8rem 'Playfair Display', serif !important;
+        font: 400 1.72rem 'Playfair Display', serif !important;
     }
     .interpretation-note {
         border-left: 3px solid var(--brass);
@@ -368,7 +404,7 @@ st.markdown(
         margin-top: 16px;
     }
     .empty-symbol { color: var(--brass); font: 2.3rem 'Playfair Display', serif; }
-    .empty-title { color: var(--ink); font: 500 1.45rem 'Playfair Display', serif; margin: 8px 0; }
+    .empty-title { color: var(--ink); font: 400 1.38rem 'Playfair Display', serif; margin: 8px 0; }
     .empty-copy { color: var(--muted); font-size: .8rem; line-height: 1.7; max-width: 430px; margin: auto; }
     .footer-line {
         border-top: 1px solid var(--line);
@@ -389,7 +425,7 @@ st.markdown(
         border: 1px solid var(--forest) !important;
         border-radius: 0 !important;
         padding: .58rem 1rem !important;
-        font: 500 .75rem 'DM Sans', sans-serif !important;
+        font: 400 .73rem 'DM Sans', sans-serif !important;
         letter-spacing: .04em;
         transition: all .2s ease;
     }
@@ -533,14 +569,14 @@ st.markdown(
         <div class="hero-stamp">
             <div class="stamp-symbol">✳</div>
             <div class="stamp-main">DERM / LAB</div>
-            <div class="stamp-small">IMAGE REGISTER · 01</div>
+            <div class="stamp-small">IMAGE REGISTER · αʹ</div>
         </div>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
-st.markdown('<div class="section-kicker">01 — Image intake</div>', unsafe_allow_html=True)
+st.markdown('<div class="section-kicker">αʹ — Image intake</div>', unsafe_allow_html=True)
 
 upload_col, protocol_col = st.columns([1.25, 0.75], gap="large")
 with upload_col:
@@ -563,15 +599,15 @@ with protocol_col:
             <div class="card-overline">The examination protocol</div>
             <div class="card-heading">Three steps. One clear view.</div>
             <div class="protocol-row">
-                <div class="protocol-number">01</div>
+                <div class="protocol-number">αʹ</div>
                 <div class="protocol-text">Submit image<small>JPG or PNG format</small></div>
             </div>
             <div class="protocol-row">
-                <div class="protocol-number">02</div>
+                <div class="protocol-number">βʹ</div>
                 <div class="protocol-text">Run segmentation<small>UltraLight VM-UNet inference</small></div>
             </div>
             <div class="protocol-row">
-                <div class="protocol-number">03</div>
+                <div class="protocol-number">γʹ</div>
                 <div class="protocol-text">Inspect & export<small>Review the mask and save a PNG</small></div>
             </div>
         </div>
@@ -636,14 +672,14 @@ else:
         dtype=np.float32,
     )
 
-    st.markdown('<div class="section-kicker">02 — Segmentation review</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-kicker">βʹ — Segmentation review</div>', unsafe_allow_html=True)
     st.markdown('<div class="section-title">Read the mapped region.</div>', unsafe_allow_html=True)
     st.markdown(
         '<div class="section-description">Adjust the decision threshold and choose how the predicted area is displayed.</div>',
         unsafe_allow_html=True,
     )
 
-    control_col, meta_col = st.columns([1.1, 0.9], gap="large")
+    control_col, meta_col = st.columns([1.25, 0.75], gap="large")
     with control_col:
         threshold = st.slider(
             "Segmentation threshold",
@@ -653,6 +689,10 @@ else:
             step=0.05,
             format="%.2f",
             help="Pixels with a predicted probability at or above this value are included in the mask.",
+        )
+        st.markdown(
+            f'<div class="threshold-readout"><span>Current decision threshold</span><strong>{threshold:.2f}</strong></div>',
+            unsafe_allow_html=True,
         )
     with meta_col:
         st.markdown(
@@ -688,7 +728,7 @@ else:
         f"""
         <div class="result-header">
             <div>
-                <div class="result-index">PLATE 01 / OUTPUT COMPARISON</div>
+                <div class="result-index">PLATE αʹ / OUTPUT COMPARISON</div>
                 <div class="result-title">Segmentation plate</div>
             </div>
             <div class="result-meta">{original_size[0]} × {original_size[1]} PX<br>THRESHOLD {threshold:.2f}</div>
@@ -699,11 +739,11 @@ else:
 
     image_col, output_col = st.columns(2, gap="large")
     with image_col:
-        st.markdown('<div class="image-label"><span>01 / Source image</span><span>Original</span></div>', unsafe_allow_html=True)
+        st.markdown('<div class="image-label"><span>αʹ / Source image</span><span>Original</span></div>', unsafe_allow_html=True)
         st.image(image_array, use_container_width=True)
     with output_col:
         st.markdown(
-            f'<div class="image-label"><span>02 / Model output</span><span>{selected_view}</span></div>',
+            f'<div class="image-label"><span>βʹ / Model output</span><span>{selected_view}</span></div>',
             unsafe_allow_html=True,
         )
         st.image(view_names[selected_view], use_container_width=True)
@@ -712,7 +752,7 @@ else:
     foreground_pixels = int(mask.sum())
     total_pixels = int(mask.size)
 
-    st.markdown('<div class="section-kicker">03 — Measurement notes</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-kicker">γʹ — Measurement notes</div>', unsafe_allow_html=True)
     metric_a, metric_b, metric_c = st.columns(3, gap="medium")
     metric_a.metric("Predicted region coverage", f"{coverage:.2f}%")
     metric_b.metric("Foreground pixels", f"{foreground_pixels:,}")
