@@ -484,10 +484,27 @@ def grow(mask):
     )
 
 
+def dilate(mask, iterations=1):
+    """Expand a binary mask evenly in all directions."""
+    result = mask.astype(bool)
+    for _ in range(iterations):
+        padded = np.pad(result, 1, mode="constant", constant_values=False)
+        height, width = result.shape
+        expanded = np.zeros_like(result, dtype=bool)
+        for row in range(3):
+            for col in range(3):
+                expanded |= padded[row : row + height, col : col + width]
+        result = expanded
+    return result
+
+
 def make_outline(image, mask):
-    border = mask & grow(~mask)
+    """Draw a bold, warm vermilion contour around the predicted lesion."""
+    edge = mask & grow(~mask)
+    # Three dilation passes create a clearly visible contour at preview size.
+    thick_edge = dilate(edge, iterations=3)
     result = image.copy()
-    result[grow(border)] = (173, 135, 85)  # archival brass
+    result[thick_edge] = (190, 76, 60)
     return result
 
 
