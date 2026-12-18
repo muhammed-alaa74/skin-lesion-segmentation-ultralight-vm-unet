@@ -1,0 +1,6 @@
+torch>=2.1
+numpy
+pillow>=9.1
+tqdm
+matplotlib
+pandas
