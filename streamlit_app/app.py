@@ -1,3 +1,4 @@
+from io import BytesIO
 from pathlib import Path
 
 import numpy as np
@@ -7,77 +8,754 @@ from PIL import Image, ImageOps
 
 from model import UltraLightVMUNet
 
+
+# -----------------------------------------------------------------------------
+# Configuration
+# -----------------------------------------------------------------------------
 WEIGHTS = Path(__file__).parent.parent / "weights" / "best.pth"
 IMG_SIZE = 256
+PREVIEW_SIZE = (1000, 1000)
+
+st.set_page_config(
+    page_title="DERM / ARCHIVE — Imaging Studio",
+    page_icon="◈",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
 
 
-@st.cache_resource
+# -----------------------------------------------------------------------------
+# Visual identity — archival medical journal meets a modern imaging workstation
+# -----------------------------------------------------------------------------
+st.markdown(
+    """
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
+
+    :root {
+        --paper: #F1EBDD;
+        --paper-light: #FAF7F0;
+        --paper-deep: #E7DDCB;
+        --ink: #26372F;
+        --forest: #263B32;
+        --forest-soft: #3E5849;
+        --muted: #777366;
+        --line: #D7CBB8;
+        --brass: #AD8755;
+        --brass-light: #D5B887;
+        --clay: #8A5148;
+        --white: #FFFDF8;
+    }
+
+    html, body, [class*="css"] {
+        font-family: 'DM Sans', sans-serif;
+    }
+    .stApp {
+        background: var(--paper);
+        color: var(--ink);
+    }
+    [data-testid="stHeader"] {
+        background: rgba(241, 235, 221, 0.92);
+    }
+    [data-testid="stToolbar"] { right: 1rem; }
+    .block-container {
+        max-width: 1420px;
+        padding-top: 2.1rem;
+        padding-bottom: 3.5rem;
+    }
+    #MainMenu, footer { visibility: hidden; }
+
+    /* Sidebar */
+    [data-testid="stSidebar"] {
+        background: var(--forest);
+        border-right: 1px solid rgba(213,184,135,.22);
+    }
+    [data-testid="stSidebar"] > div:first-child { padding-top: 1.7rem; }
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
+    [data-testid="stSidebar"] p,
+    [data-testid="stSidebar"] li,
+    [data-testid="stSidebar"] span {
+        color: #EAE2D2;
+    }
+    .side-brand {
+        padding: 8px 0 22px;
+        border-bottom: 1px solid rgba(213,184,135,.32);
+        margin-bottom: 25px;
+    }
+    .side-brand-mark {
+        color: var(--brass-light);
+        font-family: 'Playfair Display', serif;
+        font-size: 2.15rem;
+        line-height: 1;
+        letter-spacing: -.06em;
+    }
+    .side-brand-sub {
+        color: #BDB9A9;
+        font: 500 .59rem 'DM Mono', monospace;
+        letter-spacing: .17em;
+        margin-top: 9px;
+    }
+    .side-label {
+        color: var(--brass-light);
+        font: 500 .61rem 'DM Mono', monospace;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+        margin: 23px 0 10px;
+    }
+    .side-copy {
+        color: #E5DFD1;
+        font-size: .83rem;
+        line-height: 1.75;
+    }
+    .side-stat {
+        border-top: 1px solid rgba(213,184,135,.25);
+        padding: 11px 0 9px;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: .76rem;
+    }
+    .side-stat span:first-child { color: #BDB9A9; }
+    .side-stat span:last-child {
+        color: #F5E9D4;
+        font-family: 'DM Mono', monospace;
+    }
+    .paper-card .side-stat span:first-child { color: var(--muted); }
+    .paper-card .side-stat span:last-child { color: var(--forest); }
+    .side-notice {
+        border: 1px solid rgba(213,184,135,.36);
+        background: rgba(255,255,255,.045);
+        padding: 13px 14px;
+        margin-top: 25px;
+        color: #E7DCC8;
+        font-size: .72rem;
+        line-height: 1.65;
+    }
+
+    /* Main masthead */
+    .masthead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        padding-bottom: 13px;
+        border-bottom: 1px solid var(--line);
+        color: var(--muted);
+        font: 500 .63rem 'DM Mono', monospace;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+    }
+    .masthead-right { color: var(--forest-soft); white-space: nowrap; }
+    .status-dot {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        background: #71866B;
+        border-radius: 50%;
+        margin-right: 8px;
+        box-shadow: 0 0 0 3px rgba(113,134,107,.14);
+    }
+    .hero {
+        padding: 43px 0 32px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 190px;
+        gap: 35px;
+        align-items: end;
+        border-bottom: 1px solid var(--line);
+    }
+    .eyebrow {
+        color: var(--clay);
+        font: 500 .65rem 'DM Mono', monospace;
+        letter-spacing: .19em;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+    }
+    .hero h1 {
+        color: var(--ink);
+        font: 500 clamp(2.8rem, 6vw, 5.35rem)/.98 'Playfair Display', Georgia, serif;
+        letter-spacing: -.055em;
+        margin: 0;
+    }
+    .hero h1 em { color: var(--clay); font-weight: 400; }
+    .hero-copy {
+        max-width: 620px;
+        color: #706F63;
+        font-size: .95rem;
+        line-height: 1.75;
+        margin-top: 20px;
+    }
+    .hero-stamp {
+        justify-self: end;
+        width: 160px;
+        height: 160px;
+        border: 1px solid var(--brass);
+        outline: 1px solid rgba(173,135,85,.55);
+        outline-offset: 5px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        text-align: center;
+        color: var(--forest);
+        transform: rotate(-8deg);
+    }
+    .stamp-symbol { font: 2.2rem 'Playfair Display', serif; line-height: 1; color: var(--clay); }
+    .stamp-main { font: 500 .65rem 'DM Mono', monospace; letter-spacing: .14em; margin-top: 8px; }
+    .stamp-small { font: .55rem 'DM Mono', monospace; letter-spacing: .1em; color: var(--muted); margin-top: 5px; }
+
+    .section-kicker {
+        color: var(--clay);
+        font: 500 .64rem 'DM Mono', monospace;
+        letter-spacing: .17em;
+        text-transform: uppercase;
+        margin: 30px 0 13px;
+    }
+    .section-title {
+        color: var(--ink);
+        font: 500 1.8rem 'Playfair Display', Georgia, serif;
+        letter-spacing: -.025em;
+        margin: 0 0 7px;
+    }
+    .section-description {
+        color: var(--muted);
+        font-size: .84rem;
+        line-height: 1.65;
+        margin-bottom: 18px;
+    }
+    .paper-card {
+        background: var(--paper-light);
+        border: 1px solid var(--line);
+        padding: 21px 22px;
+        min-height: 100%;
+    }
+    .card-overline {
+        color: var(--clay);
+        font: 500 .61rem 'DM Mono', monospace;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+    .card-heading {
+        color: var(--ink);
+        font: 500 1.35rem 'Playfair Display', serif;
+        margin-bottom: 7px;
+    }
+    .card-copy {
+        color: var(--muted);
+        font-size: .78rem;
+        line-height: 1.7;
+    }
+    .protocol-row {
+        display: flex;
+        gap: 12px;
+        border-top: 1px solid var(--line);
+        padding: 11px 0;
+        align-items: baseline;
+    }
+    .protocol-number {
+        color: var(--brass);
+        font: 500 .72rem 'DM Mono', monospace;
+    }
+    .protocol-text {
+        color: var(--ink);
+        font-size: .78rem;
+        line-height: 1.5;
+    }
+    .protocol-text small { color: var(--muted); display: block; margin-top: 2px; }
+
+    /* Streamlit uploader and controls */
+    [data-testid="stFileUploader"] {
+        background: var(--paper-light);
+        border: 1px solid var(--line);
+        padding: 15px;
+    }
+    [data-testid="stFileUploaderDropzone"] {
+        background: #F5F0E6;
+        border: 1px dashed #B79C77;
+        border-radius: 2px;
+        min-height: 155px;
+    }
+    [data-testid="stFileUploaderDropzone"]:hover {
+        border-color: var(--forest-soft);
+        background: #F0EBDD;
+    }
+    [data-testid="stFileUploaderDropzone"] button {
+        border: 1px solid var(--forest) !important;
+        border-radius: 0 !important;
+        color: var(--forest) !important;
+        background: transparent !important;
+        font: 500 .72rem 'DM Sans', sans-serif !important;
+    }
+    [data-testid="stFileUploaderDropzone"] small,
+    [data-testid="stFileUploaderDropzone"] span {
+        color: var(--muted) !important;
+    }
+    .stRadio > label, .stSlider > label {
+        color: var(--forest) !important;
+        font: 500 .65rem 'DM Mono', monospace !important;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+    }
+    .stRadio [role="radiogroup"] { gap: 7px; }
+    .stRadio [role="radio"] {
+        border: 1px solid var(--line);
+        background: var(--paper-light);
+        border-radius: 0;
+        padding: 7px 12px;
+    }
+    .stRadio [role="radio"] p { font-size: .76rem; color: var(--ink); }
+    [data-testid="stSlider"] [data-baseweb="slider"] { padding-top: 4px; }
+    [data-testid="stSlider"] [role="slider"] { background: var(--forest); border-color: var(--forest); }
+
+    /* Results */
+    .result-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 15px;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 13px;
+        margin: 35px 0 18px;
+    }
+    .result-index { color: var(--clay); font: 500 .62rem 'DM Mono', monospace; letter-spacing: .15em; }
+    .result-title { color: var(--ink); font: 500 1.8rem 'Playfair Display', serif; margin-top: 5px; }
+    .result-meta { color: var(--muted); font: .62rem 'DM Mono', monospace; letter-spacing: .08em; text-align: right; }
+    .image-label {
+        display: flex;
+        justify-content: space-between;
+        color: var(--forest);
+        font: 500 .62rem 'DM Mono', monospace;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+        padding: 9px 0;
+        border-top: 1px solid var(--line);
+    }
+    [data-testid="stImage"] {
+        background: var(--paper-light);
+        border: 1px solid var(--line);
+        padding: 7px;
+    }
+    [data-testid="stMetric"] {
+        background: var(--paper-light);
+        border: 1px solid var(--line);
+        padding: 15px 17px;
+    }
+    [data-testid="stMetricLabel"] p {
+        color: var(--muted) !important;
+        font: 500 .61rem 'DM Mono', monospace !important;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+    }
+    [data-testid="stMetricValue"] {
+        color: var(--forest) !important;
+        font: 500 1.8rem 'Playfair Display', serif !important;
+    }
+    .interpretation-note {
+        border-left: 3px solid var(--brass);
+        background: #EAE1D1;
+        padding: 12px 15px;
+        color: #625E51;
+        font-size: .76rem;
+        line-height: 1.65;
+        margin: 15px 0 18px;
+    }
+    .empty-state {
+        background: var(--paper-light);
+        border: 1px dashed #BFAE94;
+        padding: 35px 25px;
+        text-align: center;
+        margin-top: 16px;
+    }
+    .empty-symbol { color: var(--brass); font: 2.3rem 'Playfair Display', serif; }
+    .empty-title { color: var(--ink); font: 500 1.45rem 'Playfair Display', serif; margin: 8px 0; }
+    .empty-copy { color: var(--muted); font-size: .8rem; line-height: 1.7; max-width: 430px; margin: auto; }
+    .footer-line {
+        border-top: 1px solid var(--line);
+        margin-top: 48px;
+        padding-top: 14px;
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        color: var(--muted);
+        font: .58rem 'DM Mono', monospace;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+    }
+
+    .stButton > button, .stDownloadButton > button {
+        background: var(--forest) !important;
+        color: #F7F0E4 !important;
+        border: 1px solid var(--forest) !important;
+        border-radius: 0 !important;
+        padding: .58rem 1rem !important;
+        font: 500 .75rem 'DM Sans', sans-serif !important;
+        letter-spacing: .04em;
+        transition: all .2s ease;
+    }
+    .stButton > button:hover, .stDownloadButton > button:hover {
+        background: var(--clay) !important;
+        border-color: var(--clay) !important;
+        color: white !important;
+    }
+    [data-testid="stAlert"] { border-radius: 0; }
+
+    @media (max-width: 760px) {
+        .hero { grid-template-columns: 1fr; padding-top: 30px; }
+        .hero-stamp { display: none; }
+        .masthead { align-items: flex-start; flex-direction: column; gap: 7px; }
+        .footer-line { flex-direction: column; }
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+
+# -----------------------------------------------------------------------------
+# Model and image helpers — inference preprocessing is kept identical to training
+# -----------------------------------------------------------------------------
+@st.cache_resource(show_spinner=False)
 def load_model():
     model = UltraLightVMUNet()
-    model.load_state_dict(torch.load(WEIGHTS, map_location="cpu"))
+    state = torch.load(WEIGHTS, map_location="cpu")
+    # Support checkpoints saved either as a raw state_dict or a wrapped dictionary.
+    if isinstance(state, dict) and "state_dict" in state:
+        state = state["state_dict"]
+    model.load_state_dict(state)
     return model.eval()
 
 
 def predict(model, image):
-    # Same preprocessing as training: RGB, 256x256 (bilinear), pixels / 255
+    """Return a 256x256 lesion-probability map using the original preprocessing."""
     small = image.resize((IMG_SIZE, IMG_SIZE), Image.Resampling.BILINEAR)
-    x = torch.from_numpy(np.asarray(small).copy()).permute(2, 0, 1).float() / 255.0
+    array = np.asarray(small).copy()
+    tensor = torch.from_numpy(array).permute(2, 0, 1).float() / 255.0
     with torch.no_grad():
-        return torch.sigmoid(model(x.unsqueeze(0)))[0, 0].numpy()   # lesion probability per pixel
+        output = model(tensor.unsqueeze(0))
+        return torch.sigmoid(output)[0, 0].cpu().numpy()
 
 
-def grow(m):
-    # Make a boolean mask 1 pixel bigger in every direction
-    p = np.pad(m, 1)
-    return p[1:-1, 1:-1] | p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
+def grow(mask):
+    """Expand a boolean mask by one pixel in the four cardinal directions."""
+    padded = np.pad(mask, 1)
+    return (
+        padded[1:-1, 1:-1]
+        | padded[:-2, 1:-1]
+        | padded[2:, 1:-1]
+        | padded[1:-1, :-2]
+        | padded[1:-1, 2:]
+    )
 
 
-def outline(image, mask):
-    # Green line around the lesion: mask pixels that touch the skin, made 3 pixels thick
+def make_outline(image, mask):
     border = mask & grow(~mask)
-    out = image.copy()
-    out[grow(border)] = (0, 255, 0)
-    return out
+    result = image.copy()
+    result[grow(border)] = (173, 135, 85)  # archival brass
+    return result
 
 
-def red_overlay(image, mask):
-    out = image.astype(float)
-    out[mask] = 0.6 * out[mask] + 0.4 * np.array([255, 0, 0])
-    return out.astype(np.uint8)
+def make_overlay(image, mask):
+    result = image.astype(np.float32).copy()
+    tint = np.array([138, 81, 72], dtype=np.float32)  # muted oxblood
+    result[mask] = 0.62 * result[mask] + 0.38 * tint
+    return np.clip(result, 0, 255).astype(np.uint8)
 
 
-st.set_page_config(page_title="Skin Lesion Segmentation", layout="wide")
-st.title("Skin Lesion Segmentation")
-st.write("UltraLight VM-UNet (only 49,976 parameters) trained on ISIC 2018. Upload a skin photo and the model draws a line around the lesion.")
-st.caption("Course project demo. Not a medical tool.")
+def make_binary_mask(mask):
+    result = np.zeros((*mask.shape, 3), dtype=np.uint8)
+    result[:] = (38, 59, 50)
+    result[mask] = (213, 184, 135)
+    return result
 
-if not WEIGHTS.exists():
-    st.error("Model weights not found. Put `best.pth` in the `weights/` folder.")
+
+def png_bytes(array):
+    buffer = BytesIO()
+    Image.fromarray(array).save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+# -----------------------------------------------------------------------------
+# Sidebar
+# -----------------------------------------------------------------------------
+with st.sidebar:
+    st.markdown(
+        """
+        <div class="side-brand">
+            <div class="side-brand-mark">DERM /<br>ARCHIVE</div>
+            <div class="side-brand-sub">CUTANEOUS IMAGING STUDIO</div>
+        </div>
+        <div class="side-label">The instrument</div>
+        <div class="side-copy">
+            A focused image-analysis workspace designed to map visible lesion regions
+            with a lightweight segmentation network.
+        </div>
+        <div class="side-label">Model record</div>
+        <div class="side-stat"><span>Architecture</span><span>VM-UNet</span></div>
+        <div class="side-stat"><span>Parameters</span><span>49,976</span></div>
+        <div class="side-stat"><span>Input field</span><span>256 × 256</span></div>
+        <div class="side-stat"><span>Training set</span><span>ISIC 2018</span></div>
+        <div class="side-label">Reading the result</div>
+        <div class="side-copy">
+            The highlighted region is the model's pixel-level segmentation output.
+            Coverage is calculated from the predicted mask, not from a clinical
+            measurement.
+        </div>
+        <div class="side-notice">
+            <strong>Research interface</strong><br>
+            This project is for technical demonstration and educational use. It is
+            not a diagnostic system and must not be used to make medical decisions.
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+# -----------------------------------------------------------------------------
+# Main page
+# -----------------------------------------------------------------------------
+st.markdown(
+    """
+    <div class="masthead">
+        <span>Dermatological imaging · Research series 01</span>
+        <span class="masthead-right"><i class="status-dot"></i>Imaging desk / ready</span>
+    </div>
+    <div class="hero">
+        <div>
+            <div class="eyebrow">A study in visual precision · Est. MMXXVI</div>
+            <h1>Skin, seen<br><em>with precision.</em></h1>
+            <div class="hero-copy">
+                An archival-inspired workspace for skin-lesion segmentation.
+                Submit a clinical photograph, inspect the model's predicted region,
+                and review the result in a clear visual format.
+            </div>
+        </div>
+        <div class="hero-stamp">
+            <div class="stamp-symbol">✳</div>
+            <div class="stamp-main">DERM / LAB</div>
+            <div class="stamp-small">IMAGE REGISTER · 01</div>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+st.markdown('<div class="section-kicker">01 — Image intake</div>', unsafe_allow_html=True)
+
+upload_col, protocol_col = st.columns([1.25, 0.75], gap="large")
+with upload_col:
+    st.markdown('<div class="section-title">Begin with an image.</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-description">Upload a JPG or PNG photograph to generate a pixel-level segmentation preview.</div>',
+        unsafe_allow_html=True,
+    )
+    uploaded_file = st.file_uploader(
+        "Choose a skin photograph",
+        type=["jpg", "jpeg", "png"],
+        help="For this model, the uploaded image is resized to 256 × 256 pixels before inference.",
+        label_visibility="collapsed",
+    )
+
+with protocol_col:
+    st.markdown(
+        """
+        <div class="paper-card">
+            <div class="card-overline">The examination protocol</div>
+            <div class="card-heading">Three steps. One clear view.</div>
+            <div class="protocol-row">
+                <div class="protocol-number">01</div>
+                <div class="protocol-text">Submit image<small>JPG or PNG format</small></div>
+            </div>
+            <div class="protocol-row">
+                <div class="protocol-number">02</div>
+                <div class="protocol-text">Run segmentation<small>UltraLight VM-UNet inference</small></div>
+            </div>
+            <div class="protocol-row">
+                <div class="protocol-number">03</div>
+                <div class="protocol-text">Inspect & export<small>Review the mask and save a PNG</small></div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+# -----------------------------------------------------------------------------
+# Model availability
+# -----------------------------------------------------------------------------
+if not WEIGHTS.is_file():
+    st.error(
+        "Model weights were not found. Place `best.pth` inside the project's `weights/` folder."
+    )
     st.stop()
 
-file = st.file_uploader("Skin image", type=["jpg", "jpeg", "png"])
-if file is not None:
-    original = ImageOps.exif_transpose(Image.open(file)).convert("RGB")
-    prob = predict(load_model(), original)
 
-    # Show everything at the photo's own shape (max 800 px), not the 256x256 the model sees
-    shown = original.copy()
-    shown.thumbnail((800, 800))
-    image = np.asarray(shown)
-    mask = np.asarray(Image.fromarray(prob).resize(shown.size, Image.Resampling.BILINEAR)) >= 0.5
+# -----------------------------------------------------------------------------
+# Inference and results
+# -----------------------------------------------------------------------------
+if uploaded_file is None:
+    st.markdown(
+        """
+        <div class="empty-state">
+            <div class="empty-symbol">⌁</div>
+            <div class="empty-title">The image register is waiting.</div>
+            <div class="empty-copy">
+                Your workspace is ready. Add a photograph above to begin the analysis
+                and reveal the model's predicted segmentation.
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+else:
+    try:
+        uploaded_file.seek(0)
+        original = ImageOps.exif_transpose(Image.open(uploaded_file)).convert("RGB")
+    except Exception:
+        st.error("This image could not be opened. Please try a valid JPG or PNG file.")
+        st.stop()
 
-    views = {
-        "Outline": outline(image, mask),
-        "Red overlay": red_overlay(image, mask),
-        "Mask only": mask.astype(np.uint8) * 255,
+    original_size = original.size
+    preview = original.copy()
+    preview.thumbnail(PREVIEW_SIZE, Image.Resampling.LANCZOS)
+    image_array = np.asarray(preview)
+
+    try:
+        with st.spinner("Examining image patterns…"):
+            model = load_model()
+            probability = predict(model, original)
+    except Exception as error:
+        st.error("The model could not complete inference. Check the model architecture and checkpoint.")
+        st.caption(f"Technical detail: {error}")
+        st.stop()
+
+    # Resize the probability map to the displayed image dimensions before applying the threshold.
+    probability_image = Image.fromarray(probability.astype(np.float32), mode="F")
+    probability_preview = np.asarray(
+        probability_image.resize(preview.size, Image.Resampling.BILINEAR),
+        dtype=np.float32,
+    )
+
+    st.markdown('<div class="section-kicker">02 — Segmentation review</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-title">Read the mapped region.</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-description">Adjust the decision threshold and choose how the predicted area is displayed.</div>',
+        unsafe_allow_html=True,
+    )
+
+    control_col, meta_col = st.columns([1.1, 0.9], gap="large")
+    with control_col:
+        threshold = st.slider(
+            "Segmentation threshold",
+            min_value=0.05,
+            max_value=0.95,
+            value=0.50,
+            step=0.05,
+            format="%.2f",
+            help="Pixels with a predicted probability at or above this value are included in the mask.",
+        )
+    with meta_col:
+        st.markdown(
+            f"""
+            <div class="paper-card" style="padding:14px 17px; min-height:0;">
+                <div class="card-overline">Image record</div>
+                <div class="side-stat"><span>Original dimensions</span><span>{original_size[0]} × {original_size[1]}</span></div>
+                <div class="side-stat"><span>Model input</span><span>256 × 256</span></div>
+                <div class="side-stat"><span>Decision threshold</span><span>{threshold:.2f}</span></div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    mask = probability_preview >= threshold
+    outline_view = make_outline(image_array, mask)
+    overlay_view = make_overlay(image_array, mask)
+    binary_view = make_binary_mask(mask)
+
+    view_names = {
+        "Contour": outline_view,
+        "Tinted overlay": overlay_view,
+        "Binary mask": binary_view,
     }
-    view = st.radio("View", list(views), horizontal=True)
+    selected_view = st.radio(
+        "Rendering mode",
+        list(view_names.keys()),
+        horizontal=True,
+        label_visibility="visible",
+    )
 
-    col1, col2 = st.columns(2)
-    col1.image(image, caption="Input")
-    col2.image(views[view], caption=view)
+    st.markdown(
+        f"""
+        <div class="result-header">
+            <div>
+                <div class="result-index">PLATE 01 / OUTPUT COMPARISON</div>
+                <div class="result-title">Segmentation plate</div>
+            </div>
+            <div class="result-meta">{original_size[0]} × {original_size[1]} PX<br>THRESHOLD {threshold:.2f}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
-    if mask.any():
-        st.metric("Lesion area", f"{100 * mask.mean():.1f}% of the image")
+    image_col, output_col = st.columns(2, gap="large")
+    with image_col:
+        st.markdown('<div class="image-label"><span>01 / Source image</span><span>Original</span></div>', unsafe_allow_html=True)
+        st.image(image_array, use_container_width=True)
+    with output_col:
+        st.markdown(
+            f'<div class="image-label"><span>02 / Model output</span><span>{selected_view}</span></div>',
+            unsafe_allow_html=True,
+        )
+        st.image(view_names[selected_view], use_container_width=True)
+
+    coverage = float(mask.mean() * 100.0)
+    foreground_pixels = int(mask.sum())
+    total_pixels = int(mask.size)
+
+    st.markdown('<div class="section-kicker">03 — Measurement notes</div>', unsafe_allow_html=True)
+    metric_a, metric_b, metric_c = st.columns(3, gap="medium")
+    metric_a.metric("Predicted region coverage", f"{coverage:.2f}%")
+    metric_b.metric("Foreground pixels", f"{foreground_pixels:,}")
+    metric_c.metric("Preview resolution", f"{preview.width} × {preview.height}")
+
+    if foreground_pixels:
+        st.markdown(
+            """
+            <div class="interpretation-note">
+                <strong>Reading this measurement.</strong> Region coverage is the share of
+                preview pixels classified as part of the segmented region at the selected
+                threshold. It is a model-output statistic, not a measurement of lesion size
+                in the physical world and not an assessment of risk.
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
     else:
-        st.warning("No lesion found in this image.")
+        st.warning("No pixels were included in the mask at this threshold. Try lowering the threshold to inspect the prediction.")
+
+    download_col, spacer_col = st.columns([0.42, 0.58])
+    with download_col:
+        output_bytes = png_bytes(view_names[selected_view])
+        safe_stem = Path(uploaded_file.name).stem[:60] or "skin-image"
+        st.download_button(
+            label="↓  Download current view",
+            data=output_bytes,
+            file_name=f"{safe_stem}_{selected_view.lower().replace(' ', '-')}.png",
+            mime="image/png",
+            use_container_width=True,
+        )
+
+
+# -----------------------------------------------------------------------------
+# Footer
+# -----------------------------------------------------------------------------
+st.markdown(
+    """
+    <div class="footer-line">
+        <span>DERM / ARCHIVE · Imaging research interface</span>
+        <span>UltraLight VM-UNet · ISIC 2018</span>
+        <span>For research demonstration only</span>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
