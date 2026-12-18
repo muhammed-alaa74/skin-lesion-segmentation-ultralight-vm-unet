@@ -78,7 +78,7 @@ To run locally, install `requirements.txt`, download the dataset, and set `DATA_
 
 ## Streamlit demo
 
-Upload a skin photo and the app shows the predicted lesion mask.
+Upload a skin photo and the app draws a green outline around the lesion. You can switch the view to a red overlay or the plain mask.
 
 ```bash
 pip install -r streamlit_app/requirements.txt
